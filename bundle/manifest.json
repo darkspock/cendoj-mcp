@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "cendoj-mcp",
   "display_name": "CENDOJ Jurisprudencia",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Busca jurisprudencia espanola en el buscador del CENDOJ (poderjudicial.es).",
   "long_description": "Servidor MCP que expone dos herramientas: 'search_jurisprudencia' para buscar resoluciones en el buscador publico del CENDOJ, y 'get_resolution' para descargar el texto integro de una resolucion a partir de su URL.",
   "author": {
@@ -13,7 +13,7 @@
     "type": "python",
     "entry_point": "server/main.py",
     "mcp_config": {
-      "command": "python3",
+      "command": "python3.13",
       "args": ["${__dirname}/server/main.py"],
       "env": {
         "PYTHONPATH": "${__dirname}/server/lib"
