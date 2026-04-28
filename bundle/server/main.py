@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import sys
+import time
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +31,43 @@ SEARCH_URL = f"{BASE}/search/search.action"
 
 JURISDICCIONES = {"CIVIL", "PENAL", "CONTENCIOSO", "SOCIAL", "MILITAR", "ESPECIAL"}
 
+CACHE_TTL_SECONDS = 30 * 60
+CACHE_MAX_ENTRIES = 256
+
 mcp = FastMCP("cendoj-mcp")
+
+
+class _TTLCache:
+    """Async-safe TTL cache with LRU eviction."""
+
+    def __init__(self, ttl: float, maxsize: int) -> None:
+        self._ttl = ttl
+        self._maxsize = maxsize
+        self._data: OrderedDict[Any, tuple[float, Any]] = OrderedDict()
+        self._lock = asyncio.Lock()
+
+    async def get(self, key: Any) -> Any | None:
+        async with self._lock:
+            entry = self._data.get(key)
+            if entry is None:
+                return None
+            expires_at, value = entry
+            if expires_at < time.monotonic():
+                self._data.pop(key, None)
+                return None
+            self._data.move_to_end(key)
+            return value
+
+    async def set(self, key: Any, value: Any) -> None:
+        async with self._lock:
+            self._data[key] = (time.monotonic() + self._ttl, value)
+            self._data.move_to_end(key)
+            while len(self._data) > self._maxsize:
+                self._data.popitem(last=False)
+
+
+_search_cache = _TTLCache(CACHE_TTL_SECONDS, CACHE_MAX_ENTRIES)
+_resolution_cache = _TTLCache(CACHE_TTL_SECONDS, CACHE_MAX_ENTRIES)
 
 
 def _client() -> httpx.AsyncClient:
@@ -137,6 +176,11 @@ async def search_jurisprudencia(
             f"Valores: {sorted(JURISDICCIONES)}",
         }
 
+    cache_key = (texto, jur, pagina, por_pagina)
+    cached = await _search_cache.get(cache_key)
+    if cached is not None:
+        return {**cached, "cached": True}
+
     data = {
         "action": "query",
         "databasematch": "AN",
@@ -163,6 +207,8 @@ async def search_jurisprudencia(
         parsed["pagina"] = pagina
         parsed["por_pagina"] = por_pagina
         parsed["query"] = texto
+        if not parsed.get("captcha_required"):
+            await _search_cache.set(cache_key, parsed)
         return parsed
 
 
@@ -176,6 +222,10 @@ async def get_resolution(url: str) -> dict[str, Any]:
     if not url.startswith(BASE):
         return {"error": f"URL fuera de poderjudicial.es: {url}"}
 
+    cached = await _resolution_cache.get(url)
+    if cached is not None:
+        return {**cached, "cached": True}
+
     async with _client() as client:
         await client.get(INDEX_URL)
         resp = await client.get(url, headers={"Referer": INDEX_URL})
@@ -186,11 +236,13 @@ async def get_resolution(url: str) -> dict[str, Any]:
             return {"captcha_required": True, "url": url}
 
         body = soup.select_one("#documento, .documento, body")
-        return {
+        result = {
             "url": url,
             "text": _text(body),
             "html_bytes": len(resp.content),
         }
+        await _resolution_cache.set(url, result)
+        return result
 
 
 def main() -> None:
