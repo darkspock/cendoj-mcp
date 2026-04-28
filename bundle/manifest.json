@@ -1,0 +1,35 @@
+{
+  "manifest_version": "0.2",
+  "name": "cendoj-mcp",
+  "display_name": "CENDOJ Jurisprudencia",
+  "version": "0.1.0",
+  "description": "Busca jurisprudencia espanola en el buscador del CENDOJ (poderjudicial.es).",
+  "long_description": "Servidor MCP que expone dos herramientas: 'search_jurisprudencia' para buscar resoluciones en el buscador publico del CENDOJ, y 'get_resolution' para descargar el texto integro de una resolucion a partir de su URL.",
+  "author": {
+    "name": "Juan Macias",
+    "url": "https://github.com/darkspock"
+  },
+  "server": {
+    "type": "python",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": ["${__dirname}/server/main.py"],
+      "env": {
+        "PYTHONPATH": "${__dirname}/server/lib"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_jurisprudencia",
+      "description": "Busca resoluciones judiciales en el CENDOJ por texto libre y jurisdiccion."
+    },
+    {
+      "name": "get_resolution",
+      "description": "Descarga el texto integro de una resolucion a partir de su URL openDocument."
+    }
+  ],
+  "keywords": ["cendoj", "jurisprudencia", "espana", "poderjudicial", "legal"],
+  "license": "MIT"
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.DS_Store
+
+# Vendored dependencies (built via requirements.txt)
+bundle/server/lib/
+
+# Built bundle artifacts (published as GitHub Release assets)
+*.mcpb
