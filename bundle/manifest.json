@@ -1,8 +1,8 @@
 {
-  "manifest_version": "0.2",
+  "manifest_version": "0.4",
   "name": "cendoj-mcp",
   "display_name": "CENDOJ Jurisprudencia",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Busca jurisprudencia espanola en el buscador del CENDOJ (poderjudicial.es).",
   "long_description": "Servidor MCP que expone dos herramientas: 'search_jurisprudencia' para buscar resoluciones en el buscador publico del CENDOJ, y 'get_resolution' para descargar el texto integro de una resolucion a partir de su URL.",
   "author": {
@@ -10,14 +10,17 @@
     "url": "https://github.com/darkspock"
   },
   "server": {
-    "type": "python",
-    "entry_point": "server/main.py",
+    "type": "uv",
+    "entry_point": "src/server.py",
     "mcp_config": {
-      "command": "python3.13",
-      "args": ["${__dirname}/server/main.py"],
-      "env": {
-        "PYTHONPATH": "${__dirname}/server/lib"
-      }
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "src/server.py"]
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": {
+      "python": ">=3.10"
     }
   },
   "tools": [

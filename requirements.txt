@@ -1,3 +1,0 @@
-httpx>=0.28
-beautifulsoup4>=4.14
-mcp>=1.0

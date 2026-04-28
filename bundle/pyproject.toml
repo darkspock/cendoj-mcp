@@ -1,0 +1,10 @@
+[project]
+name = "cendoj-mcp"
+version = "0.2.0"
+description = "MCP server for Spanish jurisprudence (CENDOJ) at poderjudicial.es."
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.28",
+    "beautifulsoup4>=4.14",
+    "mcp>=1.0",
+]
