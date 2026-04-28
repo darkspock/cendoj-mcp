@@ -4,7 +4,9 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
-uv.lock
+
+# Vendored dependencies (installed via requirements.txt at build time)
+bundle/server/lib/
 
 # Built bundle artifacts (published as GitHub Release assets)
 *.mcpb

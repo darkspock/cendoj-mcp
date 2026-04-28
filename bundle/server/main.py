@@ -3,9 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+import os
+import sys
 import time
 from collections import OrderedDict
+from pathlib import Path
 from typing import Any
+
+# Make vendored dependencies importable when launched as a bundle.
+_LIB = Path(__file__).resolve().parent / "lib"
+if _LIB.is_dir():
+    sys.path.insert(0, str(_LIB))
 
 import httpx
 from bs4 import BeautifulSoup
