@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "cendoj-mcp",
   "display_name": "CENDOJ Jurisprudencia",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Busca jurisprudencia espanola en el buscador del CENDOJ (poderjudicial.es).",
   "long_description": "Servidor MCP que expone dos herramientas: 'search_jurisprudencia' para buscar resoluciones en el buscador publico del CENDOJ, y 'get_resolution' para descargar el texto integro de una resolucion a partir de su URL.",
   "author": {
@@ -31,5 +31,12 @@
     }
   ],
   "keywords": ["cendoj", "jurisprudencia", "espana", "poderjudicial", "legal"],
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/darkspock/cendoj-mcp",
+  "documentation": "https://github.com/darkspock/cendoj-mcp",
+  "support": "https://github.com/darkspock/cendoj-mcp/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/darkspock/cendoj-mcp.git"
+  }
 }
