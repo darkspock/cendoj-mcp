@@ -32,6 +32,7 @@ SEARCH_URL = f"{BASE}/search/search.action"
 JURISDICCIONES = {"CIVIL", "PENAL", "CONTENCIOSO", "SOCIAL", "MILITAR", "ESPECIAL"}
 
 CACHE_TTL_SECONDS = 30 * 60
+CACHE_EMPTY_TTL_SECONDS = 60
 CACHE_MAX_ENTRIES = 256
 
 mcp = FastMCP("cendoj-mcp")
@@ -58,9 +59,10 @@ class _TTLCache:
             self._data.move_to_end(key)
             return value
 
-    async def set(self, key: Any, value: Any) -> None:
+    async def set(self, key: Any, value: Any, ttl: float | None = None) -> None:
         async with self._lock:
-            self._data[key] = (time.monotonic() + self._ttl, value)
+            effective_ttl = self._ttl if ttl is None else ttl
+            self._data[key] = (time.monotonic() + effective_ttl, value)
             self._data.move_to_end(key)
             while len(self._data) > self._maxsize:
                 self._data.popitem(last=False)
@@ -208,7 +210,8 @@ async def search_jurisprudencia(
         parsed["por_pagina"] = por_pagina
         parsed["query"] = texto
         if not parsed.get("captcha_required"):
-            await _search_cache.set(cache_key, parsed)
+            ttl = CACHE_EMPTY_TTL_SECONDS if parsed.get("total", 0) == 0 else None
+            await _search_cache.set(cache_key, parsed, ttl=ttl)
         return parsed
 
 
